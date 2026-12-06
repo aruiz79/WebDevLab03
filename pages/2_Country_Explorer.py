@@ -1,13 +1,4 @@
 # Lab 3: API data page
-# TODO: Rename this file to fit your page. Keep the number at the front, since it sets the
-#       page's order in the sidebar (for example, 2_Pokedex.py).
-#
-# This page shows data from your API, processed with your own Python code. No AI on this page.
-# It should have:
-#   - at least 2 meaningful user inputs (for example st.selectbox, st.text_input, st.slider)
-#   - at least 2 dynamic visuals that change based on the user's input: charts, displays of
-#     images, or other visualizations (see the example website for examples!)
-
 import requests
 import streamlit as st
 import pandas as pd
@@ -31,7 +22,7 @@ if response.status_code == 200:
         countryNames.append(country["name"])
         countryCodes[country["name"]] = country["alpha2Code"]
     countryOne = st.selectbox("Select your home country:", countryNames)
-    countryTwo = st.selectbox("select a country to compare:", countryNames, index=1)
+    countryTwo = st.selectbox("Select a country to compare:", countryNames, index=1)
     codeOne = countryCodes[countryOne]
     codeTwo = countryCodes[countryTwo]
     urlOne = f"https://countries.dev/alpha/{codeOne}"
