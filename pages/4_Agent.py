@@ -82,8 +82,7 @@ def get_country_map_location(country_name):
     }
 
 
-# --- My two data-processing tools (written by me; AI reviewed them and ---
-# --- suggested fixes. Edit this note to match your course's AI policy.) ---
+# My two data-processing tools 
 def _parse_utc_offset(tz_str: str) -> float:
     """Converts a UTC offset string (e.g., 'UTC+09:00', 'UTC', 'UTC-5') to hours."""
     clean_tz = tz_str.strip().upper()
@@ -211,7 +210,7 @@ def calculate_time_difference(country_one: str, country_two: str) -> dict:
 
 # AI helped write the agent setup, chat history, and tool display below.
 agent = Agent(
-    "google:gemini-3.5-flash-lite",  # was gemini-3.8-flash, which returned 503 errors
+    "google:gemini-3.5-flash-lite", 
     instructions=(
         "You are a friendly assistant for people preparing for international business. "
         "Keep answers short, respectful, and practical. Use the tools for country comparisons "
