@@ -1,26 +1,10 @@
 import streamlit as st
 
 st.title("🌎International Business Country Guide🌎")
-#Assignment Data
-
-#TODO: Fill out your team number, section, and team members
 
 st.header("CS 1301")
 st.subheader("Team 28, Web Development Lab 03")
 st.subheader("Brandon Gonzalez Angel, Alejandro Ruiz")
-#TODO (optional): Add a group photo to the images folder and show it here, for example:
-
-
-
-#Introduction
-
-#TODO: Write a quick description for all of your pages in this lab below, in the form:
-
-#1. Page Name: Description
-
-#2. Page Name: Description
-
-#3. Page Name: Description
 
 st.write(
     "Country Explorer is designed for people interested in international business. "
