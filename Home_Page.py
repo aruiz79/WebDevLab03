@@ -3,7 +3,7 @@ import streamlit as st
 st.title("🌎International Business Country Guide🌎")
 
 st.header("CS 1301")
-st.subheader("Team 28, Web Development Lab 03")
+st.subheader("Team 28, Web Development Lab 03/04")
 st.subheader("Brandon Gonzalez Angel, Alejandro Ruiz")
 
 st.write(
