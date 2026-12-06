@@ -14,7 +14,7 @@ except Exception:
     st.error("Add GOOGLE_API_KEY to your Streamlit app secrets to use the chatbot.")
     st.stop()
 agent = Agent(
-    "google:gemini-3.8-flash",
+    "google:gemini-3.5-flash-lite",
     instructions=(
         "You are a friendly assistant for people preparing for international business conversations. "
         "Keep answers short, respectful, and practical. Give general advice about communication and meeting preparation. "
