@@ -184,7 +184,7 @@ def calculate_time_difference(country_one: str, country_two: str) -> dict:
     diff_min = round(min1_hours - max2_hours, 2)
     diff_max = round(max1_hours - min2_hours, 2)
 
-     return {
+    return {
         "country_one": c1.get("name", country_one),
         "country_one_timezones": {
             "count": len(tz1_list),
