@@ -184,18 +184,18 @@ def calculate_time_difference(country_one: str, country_two: str) -> dict:
     diff_min = round(min1_hours - max2_hours, 2)
     diff_max = round(max1_hours - min2_hours, 2)
 
-    return {
+     return {
         "country_one": c1.get("name", country_one),
         "country_one_timezones": {
             "count": len(tz1_list),
-            "earliest": min1[1],
-            "latest": max1[1],
+            "earliest": min1_tz,
+            "latest": max1_tz,
         },
         "country_two": c2.get("name", country_two),
         "country_two_timezones": {
             "count": len(tz2_list),
-            "earliest": min2[1],
-            "latest": max2[1],
+            "earliest": min2_tz,
+            "latest": max2_tz,
         },
         "signed_hour_difference_range": {
             "min_hours": diff_min,
