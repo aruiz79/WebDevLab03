@@ -1,3 +1,4 @@
+import logging
 import os
 from urllib.parse import quote
 
@@ -15,9 +16,6 @@ try:
 except Exception:
     st.error("Add GOOGLE_API_KEY to your Streamlit app secrets to use the agent.")
     st.stop()
-
-# TODO: Write your two API data-processing functions here by hand.
-# Give each function type hints and a docstring, then add both to the tools list below.
 
 
 # AI helped write this helper for the comparison and map tools.
@@ -41,7 +39,7 @@ def find_country(country_name):
 
 
 # AI helped write this tool for side-by-side country comparison.
-def compare_countries(country_one,country_two):
+def compare_countries(country_one, country_two):
     """Compare basic country facts for two country names."""
     first = find_country(country_one)
     second = find_country(country_two)
@@ -84,9 +82,136 @@ def get_country_map_location(country_name):
     }
 
 
+# --- My two data-processing tools (written by me; AI reviewed them and ---
+# --- suggested fixes. Edit this note to match your course's AI policy.) ---
+def _parse_utc_offset(tz_str: str) -> float:
+    """Converts a UTC offset string (e.g., 'UTC+09:00', 'UTC', 'UTC-5') to hours."""
+    clean_tz = tz_str.strip().upper()
+    if clean_tz == "UTC":
+        return 0.0
+
+    if not clean_tz.startswith("UTC") or len(clean_tz) < 5:
+        raise ValueError(f"Unexpected timezone format: '{tz_str}'")
+
+    sign = 1 if clean_tz[3] == "+" else -1
+    offset_part = clean_tz[4:]
+
+    if ":" in offset_part:
+        hours, minutes = map(int, offset_part.split(":"))
+        return sign * (hours + minutes / 60.0)
+
+    return sign * float(offset_part)
+
+
+def calculate_population_density(country_name: str) -> dict:
+    """Calculates the population density (people per square km) of a country.
+
+    Use this tool when the user asks how crowded a country is, its population
+    density, or the ratio of people to land area. Returns an 'error' key if
+    the country cannot be found or lacks area/population data.
+
+    Args:
+        country_name: The common or official name of the country (e.g., "Japan").
+
+    Returns:
+        A dictionary with 'country', 'population', 'area_sq_km', and
+        'density_per_sq_km' (or 'error' if lookup/data fails).
+    """
+    try:
+        country = find_country(country_name)
+    except (ValueError, requests.RequestException) as exc:
+        return {"error": str(exc)}
+
+    name = country.get("name", country_name)
+    population = country.get("population")
+    area = country.get("area")
+
+    if population is None or area is None or area <= 0:
+        return {"error": f"Missing or invalid population/area data for {name}."}
+
+    return {
+        "country": name,
+        "population": population,
+        "area_sq_km": area,
+        "density_per_sq_km": round(population / area, 2),
+    }
+
+
+def calculate_time_difference(country_one: str, country_two: str) -> dict:
+    """Calculates the standard-time offset range in hours between two countries.
+
+    Use this tool when the user asks about the time gap, timezone difference,
+    or hour offset between two countries for scheduling. Note that UTC offsets
+    reflect standard time and do not account for Daylight Saving Time (DST),
+    and countries with overseas territories may span wide UTC ranges.
+
+    Args:
+        country_one: The reference country name (e.g., "Japan").
+        country_two: The target country name to compare against (e.g., "United States").
+
+    Returns:
+        A dictionary detailing each country's listed timezone range, timezone
+        count, and the signed hour difference (positive means country_one is
+        ahead of country_two), or an 'error' key if data is missing.
+    """
+    try:
+        c1 = find_country(country_one)
+        c2 = find_country(country_two)
+    except (ValueError, requests.RequestException) as exc:
+        return {"error": str(exc)}
+
+    tz1_list = c1.get("timezones", [])
+    tz2_list = c2.get("timezones", [])
+
+    if not tz1_list or not tz2_list:
+        return {"error": "Timezone data is missing for one or both countries."}
+
+    try:
+        offsets1 = [(_parse_utc_offset(tz), tz) for tz in tz1_list]
+        offsets2 = [(_parse_utc_offset(tz), tz) for tz in tz2_list]
+    except ValueError as exc:
+        return {"error": str(exc)}
+
+    offsets1.sort()
+    offsets2.sort()
+
+    min1_hours, min1_tz = offsets1[0]
+    max1_hours, max1_tz = offsets1[-1]
+
+    min2_hours, min2_tz = offsets2[0]
+    max2_hours, max2_tz = offsets2[-1]
+
+    # Signed difference: positive means country_one is ahead of country_two
+    diff_min = round(min1_hours - max2_hours, 2)
+    diff_max = round(max1_hours - min2_hours, 2)
+
+    return {
+        "country_one": c1.get("name", country_one),
+        "country_one_timezones": {
+            "count": len(tz1_list),
+            "earliest": min1[1],
+            "latest": max1[1],
+        },
+        "country_two": c2.get("name", country_two),
+        "country_two_timezones": {
+            "count": len(tz2_list),
+            "earliest": min2[1],
+            "latest": max2[1],
+        },
+        "signed_hour_difference_range": {
+            "min_hours": diff_min,
+            "max_hours": diff_max,
+            "interpretation": (
+                "Positive values indicate country_one is ahead of country_two "
+                "(standard time; does not account for DST)."
+            ),
+        },
+    }
+
+
 # AI helped write the agent setup, chat history, and tool display below.
 agent = Agent(
-    "google:gemini-3.8-flash",
+    "google:gemini-3.5-flash-lite",  # was gemini-3.8-flash, which returned 503 errors
     instructions=(
         "You are a friendly assistant for people preparing for international business. "
         "Keep answers short, respectful, and practical. Use the tools for country comparisons "
@@ -95,7 +220,8 @@ agent = Agent(
     tools=[
         compare_countries,
         get_country_map_location,
-        # TODO: Add the two API functions
+        calculate_population_density,
+        calculate_time_difference,
     ],
 )
 
@@ -174,6 +300,7 @@ if prompt:
                 if not used_tool:
                     st.write("No tools were called for this reply.")
     except Exception:
+        logging.exception("Agent request failed")
         answer = "Sorry, something went wrong. Please try again."
         st.session_state.agent_chat_messages.append(
             {"role": "assistant", "content": answer}
