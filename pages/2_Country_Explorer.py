@@ -1,4 +1,3 @@
-# Lab 3: API data page
 import requests
 import streamlit as st
 import pandas as pd
