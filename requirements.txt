@@ -4,4 +4,4 @@
 requests
 pydantic-ai
 pandas
-logging
+
