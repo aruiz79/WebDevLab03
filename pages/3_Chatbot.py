@@ -10,9 +10,9 @@ st.write("Ask for general tips for preparing for an international business conve
 try:
     os.environ["GOOGLE_API_KEY"] = st.secrets["GOOGLE_API_KEY"]
 except Exception:
-    logging.exception("Gemini request failed")
-    answer = "Sorry, something went wrong. Please try again."
-
+    logging.exception("GOOGLE_API_KEY secret is missing or unreadable")
+    st.error("Add GOOGLE_API_KEY to your Streamlit app secrets to use the chatbot.")
+    st.stop()
 agent = Agent(
     "google:gemini-3.8-flash",
     instructions=(
